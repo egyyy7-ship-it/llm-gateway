@@ -30,7 +30,7 @@ async function main(): Promise<void> {
     const page = await context.newPage();
     await page.goto(`${base}/dashboard/`);
     await page.waitForSelector("#chart-requests svg");
-    await page.waitForFunction(() => !document.querySelector("main.loading"));
+    await page.waitForFunction("!document.querySelector('main.loading')"); // runs in the browser
     await page.locator("#auto").uncheck(); // freeze data while capturing
     await page.screenshot({ path: `${out}/dashboard-${scheme}.png`, fullPage: true });
 
