@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>llm-gateway · observability</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="viz-root">
+    <header class="top">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">⇄</span>
+        <div>
+          <h1>llm-gateway</h1>
+          <p class="sub">Routing, resilience and spend across LLM providers</p>
+        </div>
+      </div>
+      <form id="token-form" class="token-form" hidden>
+        <label for="token">Admin token</label>
+        <input id="token" type="password" autocomplete="off" placeholder="GATEWAY_ADMIN_TOKEN" required>
+        <button type="submit">Connect</button>
+      </form>
+    </header>
+
+    <nav class="filters" aria-label="Filters">
+      <fieldset class="segmented">
+        <legend class="visually-hidden">Time range</legend>
+        <button type="button" aria-pressed="false" data-window="15m">15 min</button>
+        <button type="button" aria-pressed="false" data-window="1h">1 hour</button>
+        <button type="button" aria-pressed="false" data-window="24h">24 hours</button>
+        <button type="button" aria-pressed="false" data-window="7d">7 days</button>
+      </fieldset>
+      <label class="auto"><input type="checkbox" id="auto" checked> Auto-refresh</label>
+      <span class="updated" id="updated"></span>
+    </nav>
+
+    <main id="content">
+      <section class="figures" aria-label="Summary">
+        <div class="hero">
+          <div class="label">Requests</div>
+          <div class="hero-value" id="hero-requests">–</div>
+          <div class="hint" id="hero-hint"></div>
+        </div>
+        <div class="tiles" id="tiles"></div>
+      </section>
+
+      <section class="grid">
+        <article class="card wide">
+          <header class="card-head">
+            <div>
+              <h2>Requests over time</h2>
+              <p class="card-sub">Successful and failed requests per interval</p>
+            </div>
+            <ul class="legend" id="legend-requests"></ul>
+          </header>
+          <div class="chart" id="chart-requests"></div>
+          <details class="table-view"><summary>Table view</summary><div id="table-requests"></div></details>
+        </article>
+
+        <article class="card">
+          <header class="card-head">
+            <div>
+              <h2>p95 latency</h2>
+              <p class="card-sub">End-to-end, per interval (ms)</p>
+            </div>
+          </header>
+          <div class="chart" id="chart-latency"></div>
+          <details class="table-view"><summary>Table view</summary><div id="table-latency"></div></details>
+        </article>
+
+        <article class="card">
+          <header class="card-head">
+            <div>
+              <h2>Requests by model</h2>
+              <p class="card-sub">Public model names (aliases)</p>
+            </div>
+          </header>
+          <div class="chart" id="chart-models"></div>
+          <details class="table-view"><summary>Table view</summary><div id="table-models"></div></details>
+        </article>
+
+        <article class="card">
+          <header class="card-head">
+            <div>
+              <h2>Provider health</h2>
+              <p class="card-sub">Circuit breaker state per upstream</p>
+            </div>
+          </header>
+          <ul class="health" id="health"></ul>
+        </article>
+
+        <article class="card">
+          <header class="card-head">
+            <div>
+              <h2>Spend by provider</h2>
+              <p class="card-sub">Estimated from configured prices (USD)</p>
+            </div>
+          </header>
+          <div class="chart" id="chart-spend"></div>
+          <details class="table-view"><summary>Table view</summary><div id="table-spend"></div></details>
+        </article>
+      </section>
+
+      <section class="card recent">
+        <header class="card-head">
+          <div>
+            <h2>Recent requests</h2>
+            <p class="card-sub">Metadata only: prompts and completions are never stored</p>
+          </div>
+        </header>
+        <div class="table-wrap"><table id="recent"></table></div>
+      </section>
+    </main>
+    <div class="tooltip" id="tooltip" role="tooltip" hidden></div>
+  </div>
+  <script src="app.js"></script>
+</body>
+</html>
