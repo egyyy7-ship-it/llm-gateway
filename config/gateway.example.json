@@ -1,0 +1,43 @@
+{
+  "providers": {
+    "anthropic": { "type": "anthropic", "apiKeyEnv": "ANTHROPIC_API_KEY", "refusalFallback": true },
+    "ollama": { "type": "openai", "baseUrl": "http://127.0.0.1:11434/v1" },
+    "openai": {
+      "type": "openai",
+      "baseUrl": "https://api.openai.com/v1",
+      "apiKeyEnv": "OPENAI_API_KEY"
+    },
+    "offline": { "type": "mock", "latencyMs": [50, 200] }
+  },
+  "models": {
+    "claude-opus-5-5": {
+      "targets": [{ "provider": "anthropic", "model": "claude-opus-5-5" }]
+    },
+    "assistant": {
+      "strategy": "fallback",
+      "targets": [
+        { "provider": "anthropic", "model": "claude-opus-5-5" },
+        { "provider": "anthropic", "model": "claude-sonnet-5-5" },
+        { "provider": "ollama", "model": "llama3.2" },
+        { "provider": "offline", "model": "offline-echo" }
+      ]
+    },
+    "economy": {
+      "strategy": "weighted",
+      "targets": [
+        { "provider": "anthropic", "model": "claude-haiku-5-5", "weight": 4 },
+        { "provider": "ollama", "model": "llama3.2", "weight": 1 }
+      ]
+    }
+  },
+  "pricing": {
+    "claude-opus-5-5": { "inputPerMTok": 4.0, "outputPerMTok": 20.0 },
+    "claude-sonnet-5-5": { "inputPerMTok": 2.0, "outputPerMTok": 10.0 },
+    "claude-haiku-5-5": { "inputPerMTok": 0.1, "outputPerMTok": 0.5 },
+    "llama3.2": { "inputPerMTok": 0, "outputPerMTok": 0 }
+  },
+  "retry": { "maxAttempts": 2, "baseDelayMs": 250, "maxDelayMs": 4000 },
+  "timeouts": { "requestMs": 120000 },
+  "circuitBreaker": { "failureThreshold": 5, "cooldownMs": 30000 },
+  "defaults": { "maxTokens": 16000 }
+}

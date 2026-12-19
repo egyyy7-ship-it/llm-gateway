@@ -1,0 +1,113 @@
+{
+  "providers": {
+    "primary-sim": {
+      "type": "mock",
+      "latencyMs": [120, 600],
+      "failureRate": 0.3,
+      "seed": 7
+    },
+    "backup-sim": {
+      "type": "mock",
+      "latencyMs": [200, 900],
+      "failureRate": 0.02,
+      "seed": 11
+    },
+    "fast-sim": {
+      "type": "mock",
+      "latencyMs": [30, 160],
+      "failureRate": 0.05,
+      "seed": 23
+    },
+    "unstable-sim": {
+      "type": "mock",
+      "latencyMs": [100, 400],
+      "failureRate": 0.85,
+      "seed": 5
+    }
+  },
+  "models": {
+    "smart": {
+      "strategy": "fallback",
+      "targets": [
+        {
+          "provider": "primary-sim",
+          "model": "sim-large"
+        },
+        {
+          "provider": "backup-sim",
+          "model": "sim-large-backup"
+        }
+      ]
+    },
+    "fast": {
+      "strategy": "weighted",
+      "targets": [
+        {
+          "provider": "fast-sim",
+          "model": "sim-small",
+          "weight": 3
+        },
+        {
+          "provider": "backup-sim",
+          "model": "sim-small-backup",
+          "weight": 1
+        }
+      ]
+    },
+    "tiny": {
+      "targets": [
+        {
+          "provider": "fast-sim",
+          "model": "sim-tiny"
+        }
+      ]
+    },
+    "experimental": {
+      "strategy": "fallback",
+      "targets": [
+        {
+          "provider": "unstable-sim",
+          "model": "sim-experimental"
+        },
+        {
+          "provider": "fast-sim",
+          "model": "sim-small"
+        }
+      ]
+    }
+  },
+  "pricing": {
+    "sim-large": {
+      "inputPerMTok": 4,
+      "outputPerMTok": 20
+    },
+    "sim-large-backup": {
+      "inputPerMTok": 2,
+      "outputPerMTok": 10
+    },
+    "sim-small": {
+      "inputPerMTok": 0.1,
+      "outputPerMTok": 0.5
+    },
+    "sim-small-backup": {
+      "inputPerMTok": 0.1,
+      "outputPerMTok": 0.5
+    },
+    "sim-experimental": {
+      "inputPerMTok": 1,
+      "outputPerMTok": 5
+    }
+  },
+  "retry": {
+    "maxAttempts": 2,
+    "baseDelayMs": 100,
+    "maxDelayMs": 1000
+  },
+  "timeouts": {
+    "requestMs": 10000
+  },
+  "circuitBreaker": {
+    "failureThreshold": 4,
+    "cooldownMs": 15000
+  }
+}
